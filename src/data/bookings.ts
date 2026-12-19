@@ -1,5 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RestaurantTable, tables } from './tables';
+import { calculateStartCookingTime, getPreOrderTotal, type CookingStartTime, type PreOrderDraft, type PreOrderDraftItem } from './preOrderDraft';
+
+export type PreOrder = {
+  items: PreOrderDraftItem[];
+  total: number;
+  startCookingTime: CookingStartTime;
+};
 
 export type Customer = {
   name: string;
@@ -14,6 +21,7 @@ export type Booking = {
   status: 'requested' | 'confirmed' | 'cancelled';
   customer: Customer;
   tableNumber: number;
+  preOrder?: PreOrder;
 };
 
 export function isAtLeastTwoHoursAway(date: string, time: string, now = new Date()): boolean {
@@ -33,6 +41,34 @@ export async function getBookings(): Promise<Booking[]> {
 export async function getBooking(bookingId: number): Promise<Booking | null> {
   const bookings = await getBookings();
   return bookings.find((booking) => booking.id === bookingId) ?? null;
+}
+
+export async function confirmBookingWithPreOrder(bookingId: number, draft: PreOrderDraft): Promise<Booking> {
+  const bookings = await getBookings();
+  const bookingIndex = bookings.findIndex((booking) => booking.id === bookingId);
+  const booking = bookings[bookingIndex];
+
+  if (!booking || booking.status !== 'requested' || booking.preOrder) {
+    throw new Error('This booking cannot be confirmed with a pre-order.');
+  }
+  if (!isAtLeastTwoHoursAway(booking.date, booking.time)) {
+    throw new Error('This booking is less than two hours away, so its pre-order cannot be confirmed.');
+  }
+  if (draft.bookingId !== bookingId || draft.items.length === 0) {
+    throw new Error('This pre-order does not match the selected booking.');
+  }
+
+  const preOrder: PreOrder = {
+    items: draft.items,
+    total: getPreOrderTotal(draft),
+    startCookingTime: calculateStartCookingTime(booking.date, booking.time, draft.items),
+  };
+  const confirmedBooking: Booking = { ...booking, status: 'confirmed', preOrder };
+  const updatedBookings = [...bookings];
+  updatedBookings[bookingIndex] = confirmedBooking;
+  await AsyncStorage.setItem(BOOKINGS_KEY, JSON.stringify(updatedBookings));
+
+  return confirmedBooking;
 }
 
 export async function getSavedCustomer(): Promise<Customer | null> {

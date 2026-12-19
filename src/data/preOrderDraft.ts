@@ -21,6 +21,10 @@ export function getPreOrderDraft(bookingId: number): PreOrderDraft | null {
   return activeDraft?.bookingId === bookingId ? activeDraft : null;
 }
 
+export function clearPreOrderDraft(bookingId: number) {
+  if (activeDraft?.bookingId === bookingId) activeDraft = null;
+}
+
 export function addToPreOrder(bookingId: number, menuItem: MenuItem, quantity: number) {
   if (!activeDraft || activeDraft.bookingId !== bookingId) {
     activeDraft = { bookingId, items: [] };

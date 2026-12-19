@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { formatPrice } from '../data/menu';
-import { getBooking, isAtLeastTwoHoursAway, type Booking } from '../data/bookings';
-import { getPreOrderDraft, getPreOrderTotal } from '../data/preOrderDraft';
+import { confirmBookingWithPreOrder, getBooking, isAtLeastTwoHoursAway, type Booking } from '../data/bookings';
+import { clearPreOrderDraft, getPreOrderDraft, getPreOrderTotal } from '../data/preOrderDraft';
 
 export default function PreOrderScreen() {
   const { bookingId } = useLocalSearchParams<{ bookingId?: string }>();
@@ -11,6 +11,8 @@ export default function PreOrderScreen() {
   const [booking, setBooking] = useState<Booking | null>(null);
   const [tooSoon, setTooSoon] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!bookingId) {
@@ -41,6 +43,24 @@ export default function PreOrderScreen() {
   if (!booking) {
     return <View style={styles.container}><Text style={styles.title}>Could not find this booking.</Text></View>;
   }
+  const selectedBooking = booking;
+
+  async function confirmBooking() {
+    if (!draft) return;
+    setConfirming(true);
+    setError('');
+    try {
+      await confirmBookingWithPreOrder(selectedBooking.id, draft);
+      clearPreOrderDraft(selectedBooking.id);
+      router.replace({ pathname: '/booking-confirmed', params: { bookingId: String(selectedBooking.id) } });
+    } catch (confirmError) {
+      const message = confirmError instanceof Error ? confirmError.message : 'Could not save the booking. Please try again.';
+      setError(message);
+      if (message.includes('less than two hours')) setTooSoon(true);
+    } finally {
+      setConfirming(false);
+    }
+  }
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -54,6 +74,12 @@ export default function PreOrderScreen() {
       ))}
       <Text style={styles.total}>Total: {formatPrice(getPreOrderTotal(draft))}</Text>
       {tooSoon ? <Text accessibilityLiveRegion="polite" style={styles.notice}>This booking is less than two hours away, so a pre-order cannot be confirmed.</Text> : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={styles.notice}>{error}</Text> : null}
+      {!tooSoon ? (
+        <TouchableOpacity accessibilityRole="button" disabled={confirming} style={[styles.button, confirming && styles.disabledButton]} onPress={confirmBooking}>
+          <Text style={styles.buttonText}>{confirming ? 'Saving…' : 'Confirm booking'}</Text>
+        </TouchableOpacity>
+      ) : null}
       <TouchableOpacity accessibilityRole="button" style={styles.button} onPress={() => router.replace({ pathname: '/(tabs)/menu', params: { bookingId } })}>
         <Text style={styles.buttonText}>Add more dishes</Text>
       </TouchableOpacity>
@@ -72,4 +98,5 @@ const styles = StyleSheet.create({
   notice: { color: '#B5451B', fontSize: 18 },
   button: { minHeight: 56, paddingHorizontal: 16, backgroundColor: '#B5451B', borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   buttonText: { color: '#FFF8EE', fontSize: 18, fontWeight: '700' },
+  disabledButton: { opacity: 0.5 },
 });
