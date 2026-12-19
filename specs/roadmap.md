@@ -5,9 +5,9 @@ and merged on its own.
 
 ## Phase 1 — Home screen
 
-- [ ] Remove the example code of the Expo template (`npm run reset-project`)
-- [ ] Tab bar with Home, Menu and My Bookings
-- [ ] Home screen following the lab example: restaurant name, photo, opening
+- [x] Remove the example code of the Expo template (`npm run reset-project`)
+- [x] Tab bar with Home, Menu and My Bookings
+- [x] Home screen following the lab example: restaurant name, photo, opening
       hours, "Book a table" and "View menu" buttons. There is no Home wireframe
       photo yet; use this roadmap description.
 
