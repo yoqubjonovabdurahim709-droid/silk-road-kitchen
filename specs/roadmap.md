@@ -13,9 +13,9 @@ and merged on its own.
 
 ## Phase 2 — Menu
 
-- [ ] Mock data for menu items, following the `MenuItem` class
-- [ ] Menu screen grouped by category, with photo, name and price in UZS
-- [ ] Dish details screen
+- [x] Mock data for menu items, following the `MenuItem` class
+- [x] Menu screen grouped by category, with photo, name and price in UZS
+- [x] Dish details screen
 
 ## Phase 3 — Book a table
 
