@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { formatPrice, menuItems } from '../data/menu';
+import { addToPreOrder } from '../data/preOrderDraft';
 
 export default function DishDetailsScreen() {
   const { name, bookingId } = useLocalSearchParams<{ name: string; bookingId?: string }>();
@@ -41,7 +42,14 @@ export default function DishDetailsScreen() {
         </TouchableOpacity>
       </View>
       {message ? <Text accessibilityLiveRegion="polite" style={styles.notice}>{message}</Text> : null}
-      <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={() => setMessage('Pre-order coming soon')}>
+      <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={() => {
+        if (!bookingId) {
+          setMessage('Book a table before starting a pre-order.');
+          return;
+        }
+        addToPreOrder(Number(bookingId), item, quantity);
+        router.replace({ pathname: '/(tabs)/menu', params: { bookingId, refresh: String(Date.now()) } });
+      }}>
         <Text style={styles.primaryButtonText}>Add to pre-order</Text>
       </TouchableOpacity>
     </ScrollView>
