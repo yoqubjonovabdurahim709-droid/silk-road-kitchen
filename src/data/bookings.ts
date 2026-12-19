@@ -16,6 +16,11 @@ export type Booking = {
   tableNumber: number;
 };
 
+export function isAtLeastTwoHoursAway(date: string, time: string, now = new Date()): boolean {
+  const bookingDateTime = new Date(`${date}T${time}:00`);
+  return bookingDateTime.getTime() - now.getTime() >= 2 * 60 * 60 * 1000;
+}
+
 const BOOKINGS_KEY = 'silk-road-bookings';
 const CUSTOMER_KEY = 'silk-road-customer';
 const COUNTER_KEY = 'silk-road-booking-counter';
@@ -23,6 +28,11 @@ const COUNTER_KEY = 'silk-road-booking-counter';
 export async function getBookings(): Promise<Booking[]> {
   const savedBookings = await AsyncStorage.getItem(BOOKINGS_KEY);
   return savedBookings ? (JSON.parse(savedBookings) as Booking[]) : [];
+}
+
+export async function getBooking(bookingId: number): Promise<Booking | null> {
+  const bookings = await getBookings();
+  return bookings.find((booking) => booking.id === bookingId) ?? null;
 }
 
 export async function getSavedCustomer(): Promise<Customer | null> {

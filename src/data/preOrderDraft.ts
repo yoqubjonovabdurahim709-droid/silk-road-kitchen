@@ -10,6 +10,11 @@ export type PreOrderDraft = {
   items: PreOrderDraftItem[];
 };
 
+export type CookingStartTime = {
+  date: string;
+  time: string;
+};
+
 let activeDraft: PreOrderDraft | null = null;
 
 export function getPreOrderDraft(bookingId: number): PreOrderDraft | null {
@@ -22,4 +27,25 @@ export function addToPreOrder(bookingId: number, menuItem: MenuItem, quantity: n
   }
 
   activeDraft.items.push({ menuItem, quantity });
+}
+
+export function getPreOrderTotal(draft: PreOrderDraft): number {
+  return draft.items.reduce((total, item) => total + item.menuItem.price * item.quantity, 0);
+}
+
+export function calculateStartCookingTime(
+  date: string,
+  time: string,
+  items: PreOrderDraftItem[],
+): CookingStartTime {
+  const [year, month, day] = date.split('-').map(Number);
+  const [hour, minute] = time.split(':').map(Number);
+  const bookingDateTime = new Date(year, month - 1, day, hour, minute);
+  const longestPreparation = Math.max(...items.map((item) => item.menuItem.prepMinutes));
+  bookingDateTime.setMinutes(bookingDateTime.getMinutes() - longestPreparation);
+
+  return {
+    date: `${bookingDateTime.getFullYear()}-${String(bookingDateTime.getMonth() + 1).padStart(2, '0')}-${String(bookingDateTime.getDate()).padStart(2, '0')}`,
+    time: `${String(bookingDateTime.getHours()).padStart(2, '0')}:${String(bookingDateTime.getMinutes()).padStart(2, '0')}`,
+  };
 }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { createBooking, Customer, findAvailableTimes, findFreeTable, getSavedCustomer } from '../data/bookings';
+import { createBooking, Customer, findAvailableTimes, findFreeTable, getSavedCustomer, isAtLeastTwoHoursAway } from '../data/bookings';
 import { RestaurantTable } from '../data/tables';
 
 const colors = { terracotta: '#B5451B', cream: '#FFF8EE', brown: '#3B2A20', pale: '#F0E1D0' };
@@ -58,6 +58,7 @@ export default function BookTableScreen() {
   const [checking, setChecking] = useState(false);
   const [checkedUnavailable, setCheckedUnavailable] = useState(false);
   const [createdBookingNumber, setCreatedBookingNumber] = useState<number | null>(null);
+  const [canStartPreOrder, setCanStartPreOrder] = useState(false);
 
   useEffect(() => {
     getSavedCustomer().then((customer) => {
@@ -123,6 +124,7 @@ export default function BookTableScreen() {
     try {
       const bookingNumber = await createBooking(customer, selectedDate, selectedTime, guests, availableTable.number);
       setCreatedBookingNumber(bookingNumber);
+      setCanStartPreOrder(isAtLeastTwoHoursAway(selectedDate, selectedTime));
       setAvailableTable(null);
       setMessage(`Booking request received. Your booking number is ${bookingNumber}.`);
     } catch {
@@ -207,11 +209,14 @@ export default function BookTableScreen() {
       ) : null}
 
       {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
-      {createdBookingNumber !== null ? (
+      {createdBookingNumber !== null && canStartPreOrder ? (
         <ActionButton
           label="Continue to pre-order"
           onPress={() => router.push({ pathname: '/(tabs)/menu', params: { bookingId: String(createdBookingNumber) } })}
         />
+      ) : null}
+      {createdBookingNumber !== null && !canStartPreOrder ? (
+        <Text style={styles.message}>This booking is less than two hours away, so a pre-order cannot be added.</Text>
       ) : null}
     </ScrollView>
   );
