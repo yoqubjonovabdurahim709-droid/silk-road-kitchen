@@ -1,0 +1,84 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { RestaurantTable, tables } from './tables';
+
+export type Customer = {
+  name: string;
+  phone: string;
+};
+
+export type Booking = {
+  id: number;
+  date: string;
+  time: string;
+  guests: number;
+  status: 'requested' | 'confirmed' | 'cancelled';
+  customer: Customer;
+  tableNumber: number;
+};
+
+const BOOKINGS_KEY = 'silk-road-bookings';
+const CUSTOMER_KEY = 'silk-road-customer';
+const COUNTER_KEY = 'silk-road-booking-counter';
+
+export async function getBookings(): Promise<Booking[]> {
+  const savedBookings = await AsyncStorage.getItem(BOOKINGS_KEY);
+  return savedBookings ? (JSON.parse(savedBookings) as Booking[]) : [];
+}
+
+export async function getSavedCustomer(): Promise<Customer | null> {
+  const savedCustomer = await AsyncStorage.getItem(CUSTOMER_KEY);
+  return savedCustomer ? (JSON.parse(savedCustomer) as Customer) : null;
+}
+
+export async function findFreeTable(
+  date: string,
+  time: string,
+  guests: number,
+): Promise<RestaurantTable | null> {
+  const bookings = await getBookings();
+  const occupiedTables = bookings
+    .filter((booking) => booking.date === date && booking.time === time && booking.status !== 'cancelled')
+    .map((booking) => booking.tableNumber);
+
+  return tables
+    .filter((table) => table.seats >= guests && !occupiedTables.includes(table.number))
+    .sort((first, second) => first.seats - second.seats)[0] ?? null;
+}
+
+export async function findAvailableTimes(date: string, guests: number): Promise<string[]> {
+  const times: string[] = [];
+  for (let hour = 12; hour <= 22; hour += 1) {
+    const time = `${String(hour).padStart(2, '0')}:00`;
+    if (await findFreeTable(date, time, guests)) times.push(time);
+  }
+  return times;
+}
+
+export async function createBooking(
+  details: Customer,
+  date: string,
+  time: string,
+  guests: number,
+  tableNumber: number,
+): Promise<number> {
+  const storedCounter = await AsyncStorage.getItem(COUNTER_KEY);
+  const bookingId = storedCounter ? Number(storedCounter) : 1001;
+  const booking: Booking = {
+    id: bookingId,
+    date,
+    time,
+    guests,
+    status: 'requested',
+    customer: details,
+    tableNumber,
+  };
+  const bookings = await getBookings();
+
+  await AsyncStorage.multiSet([
+    [BOOKINGS_KEY, JSON.stringify([...bookings, booking])],
+    [CUSTOMER_KEY, JSON.stringify(details)],
+    [COUNTER_KEY, String(bookingId + 1)],
+  ]);
+
+  return bookingId;
+}

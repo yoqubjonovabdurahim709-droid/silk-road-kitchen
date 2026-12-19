@@ -19,16 +19,16 @@ and merged on its own.
 
 ## Phase 3 — Book a table
 
-- [ ] Mock data for tables (number, seats), following the `Table` class
-- [ ] Book a table screen: collect guest name and phone once, date, whole-hour
+- [x] Mock data for tables (number, seats), following the `Table` class
+- [x] Book a table screen: collect guest name and phone once, date, whole-hour
       time buttons from 12:00 to 22:00, and guests selector (− / +)
-- [ ] `chooseSlot(date, time, guests)` calls
+- [x] `chooseSlot(date, time, guests)` calls
       `findFreeTable(date, time, guests)`, which checks candidate tables with
       `isFree(date, time)`
-- [ ] "Check availability": show the selected time as available, or suggest
+- [x] "Check availability": show the selected time as available, or suggest
       other available times; choosing one returns to Book a table with that
       time selected
-- [ ] Save the booking and customer in AsyncStorage; start the local booking
+- [x] Save the booking and customer in AsyncStorage; start the local booking
       ID / confirmation-number counter at 1001
 
 ## Phase 4 — Pre-order
