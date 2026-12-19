@@ -4,9 +4,10 @@
 
 1. Create a booking through Book a table. Confirm the success state offers a
    way to continue to its pre-order and the existing booking number is kept.
-2. Continue into Menu and open a dish. Change its quantity, add it to the
-   pre-order, and confirm the app returns to Menu with the “Pre-order” button
-   available.
+2. Continue into Menu, including by opening `/menu?bookingId=<booking id>` in
+   the browser. Confirm the booking context is present. Tap a dish's “+”
+   action, change its quantity on Dish details, and add it to the pre-order.
+   Confirm the app returns to Menu with the “Pre-order” button available.
 3. Add multiple dishes and quantities. Open the summary and confirm each
    dish, quantity, line subtotal, and summed total are correct and shown in
    UZS.

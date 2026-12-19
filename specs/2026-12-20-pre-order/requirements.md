@@ -23,6 +23,9 @@ kitchen staff; there is no kitchen screen.
 - On Dish details, use the existing quantity selector. “Add to pre-order”
   adds that dish and selected quantity to the active in-memory draft, then
   returns to Menu.
+- Each dish's “+” action on Menu opens that dish's details, carrying the
+  selected booking ID so the guest can choose a quantity and add it to the
+  active pre-order. It must not be a placeholder action.
 - Show the Menu's “Pre-order” button when the active draft has at least one
   item. That button opens the Pre-order summary.
 - The summary shows chosen dishes, quantities, line subtotals, and the total

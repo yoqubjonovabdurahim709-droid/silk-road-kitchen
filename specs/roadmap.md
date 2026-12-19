@@ -33,18 +33,18 @@ and merged on its own.
 
 ## Phase 4 — Pre-order
 
-- [ ] Dish details: quantity selector and "Add to pre-order"
-- [ ] After each "Add to pre-order", return to Menu; its "Pre-order" button
+- [x] Dish details: quantity selector and "Add to pre-order"
+- [x] After each "Add to pre-order", return to Menu; its "Pre-order" button
       opens the summary screen
-- [ ] Pre-order screen: chosen dishes and quantities, total in UZS
-- [ ] Allow pre-order when booking is at least 2 hours away (exactly 2 hours
+- [x] Pre-order screen: chosen dishes and quantities, total in UZS
+- [x] Allow pre-order when booking is at least 2 hours away (exactly 2 hours
       is allowed)
-- [ ] `total()` and `startCookingTime()` as in the class diagram
-- [ ] On "Confirm booking", `BookingService` creates the `Booking` and
+- [x] `total()` and `startCookingTime()` as in the class diagram
+- [x] On "Confirm booking", `BookingService` creates the `Booking` and
       `PreOrder`, stores both locally with `startCookingTime`, and returns the
       booking ID as the confirmation number; status becomes `confirmed`
-- [ ] Booking confirmed screen
-- [ ] Do not send SMS or create a kitchen screen; local AsyncStorage is the
+- [x] Booking confirmed screen
+- [x] Do not send SMS or create a kitchen screen; local AsyncStorage is the
       MVP's only pre-order handoff to the kitchen
 
 ## Phase 5 — My Bookings
