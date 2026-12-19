@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { formatPrice, menuItems } from '../data/menu';
 
 export default function DishDetailsScreen() {
-  const { name } = useLocalSearchParams<{ name: string }>();
+  const { name, bookingId } = useLocalSearchParams<{ name: string; bookingId?: string }>();
   const item = menuItems.find((menuItem) => menuItem.name === name);
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState('');

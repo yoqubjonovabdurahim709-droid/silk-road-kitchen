@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { formatPrice, menuItems, type MenuCategory } from '../../data/menu';
 
 const categories: MenuCategory[] = ['Plov', 'Salads', 'Drinks'];
 
 export default function MenuScreen() {
+  const { bookingId } = useLocalSearchParams<{ bookingId?: string }>();
   const [message, setMessage] = useState('');
 
   return (
@@ -21,7 +22,7 @@ export default function MenuScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`View ${item.name} details`}
                 style={styles.itemInfo}
-                onPress={() => router.push({ pathname: '/dish-details', params: { name: item.name } })}>
+                onPress={() => router.push({ pathname: '/dish-details', params: { name: item.name, bookingId } })}>
                 <View style={styles.photo}><Text style={styles.photoText}>Photo</Text></View>
                 <View style={styles.itemText}>
                   <Text style={styles.itemName}>{item.name}</Text>

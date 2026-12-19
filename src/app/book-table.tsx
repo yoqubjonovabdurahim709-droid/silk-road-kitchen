@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { createBooking, Customer, findAvailableTimes, findFreeTable, getSavedCustomer } from '../data/bookings';
 import { RestaurantTable } from '../data/tables';
@@ -56,6 +57,7 @@ export default function BookTableScreen() {
   const [message, setMessage] = useState('');
   const [checking, setChecking] = useState(false);
   const [checkedUnavailable, setCheckedUnavailable] = useState(false);
+  const [createdBookingNumber, setCreatedBookingNumber] = useState<number | null>(null);
 
   useEffect(() => {
     getSavedCustomer().then((customer) => {
@@ -120,6 +122,7 @@ export default function BookTableScreen() {
     if (!availableTable) return;
     try {
       const bookingNumber = await createBooking(customer, selectedDate, selectedTime, guests, availableTable.number);
+      setCreatedBookingNumber(bookingNumber);
       setAvailableTable(null);
       setMessage(`Booking request received. Your booking number is ${bookingNumber}.`);
     } catch {
@@ -204,6 +207,12 @@ export default function BookTableScreen() {
       ) : null}
 
       {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
+      {createdBookingNumber !== null ? (
+        <ActionButton
+          label="Continue to pre-order"
+          onPress={() => router.push({ pathname: '/(tabs)/menu', params: { bookingId: String(createdBookingNumber) } })}
+        />
+      ) : null}
     </ScrollView>
   );
 }
