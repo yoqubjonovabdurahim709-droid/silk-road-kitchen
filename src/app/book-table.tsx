@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { createBooking, Customer, findAvailableTimes, findFreeTable, getSavedCustomer } from '../data/bookings';
+import { createBooking, Customer, findAvailableTimes, findFreeTable, getBooking, getSavedCustomer, isAtLeastTwoHoursAway } from '../data/bookings';
 import { RestaurantTable } from '../data/tables';
 
 const colors = { terracotta: '#B5451B', cream: '#FFF8EE', brown: '#3B2A20', pale: '#F0E1D0' };
@@ -56,6 +57,9 @@ export default function BookTableScreen() {
   const [message, setMessage] = useState('');
   const [checking, setChecking] = useState(false);
   const [checkedUnavailable, setCheckedUnavailable] = useState(false);
+  const [createdBookingNumber, setCreatedBookingNumber] = useState<number | null>(null);
+  const [canStartPreOrder, setCanStartPreOrder] = useState(false);
+  const [savingBooking, setSavingBooking] = useState(false);
 
   useEffect(() => {
     getSavedCustomer().then((customer) => {
@@ -112,18 +116,39 @@ export default function BookTableScreen() {
   }
 
   async function requestBooking() {
+    if (savingBooking) return;
     const customer: Customer = { name: name.trim(), phone: phone.trim() };
     if (!customer.name || !customer.phone) {
       setMessage('Please enter your name and phone number.');
       return;
     }
     if (!availableTable) return;
+    setSavingBooking(true);
     try {
       const bookingNumber = await createBooking(customer, selectedDate, selectedTime, guests, availableTable.number);
+      setCreatedBookingNumber(bookingNumber);
+      setCanStartPreOrder(isAtLeastTwoHoursAway(selectedDate, selectedTime));
       setAvailableTable(null);
       setMessage(`Booking request received. Your booking number is ${bookingNumber}.`);
     } catch {
       setMessage('Could not save your booking. Please try again.');
+    } finally {
+      setSavingBooking(false);
+    }
+  }
+
+  async function continueToPreOrder() {
+    if (createdBookingNumber === null) return;
+    try {
+      const booking = await getBooking(createdBookingNumber);
+      if (!booking || !isAtLeastTwoHoursAway(booking.date, booking.time)) {
+        setCanStartPreOrder(false);
+        setMessage('This booking is less than two hours away, so a pre-order cannot be added.');
+        return;
+      }
+      router.push({ pathname: '/(tabs)/menu', params: { bookingId: String(booking.id) } });
+    } catch {
+      setMessage('Could not load the booking. Please try again.');
     }
   }
 
@@ -182,7 +207,7 @@ export default function BookTableScreen() {
           <Text style={styles.sectionTitle}>Your details</Text>
           <TextInput accessibilityLabel="Name" placeholder="Name" value={name} onChangeText={setName} style={styles.input} autoCapitalize="words" />
           <TextInput accessibilityLabel="Phone number" placeholder="Phone number" value={phone} onChangeText={setPhone} style={styles.input} keyboardType="phone-pad" />
-          <ActionButton label="Request booking" onPress={requestBooking} />
+          <ActionButton label={savingBooking ? 'Saving…' : 'Request booking'} onPress={requestBooking} disabled={savingBooking} />
         </View>
       ) : null}
 
@@ -204,6 +229,15 @@ export default function BookTableScreen() {
       ) : null}
 
       {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
+      {createdBookingNumber !== null && canStartPreOrder ? (
+        <ActionButton
+          label="Continue to pre-order"
+          onPress={continueToPreOrder}
+        />
+      ) : null}
+      {createdBookingNumber !== null && !canStartPreOrder ? (
+        <Text style={styles.message}>This booking is less than two hours away, so a pre-order cannot be added.</Text>
+      ) : null}
     </ScrollView>
   );
 }
