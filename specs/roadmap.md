@@ -7,8 +7,9 @@ and merged on its own.
 
 - [ ] Remove the example code of the Expo template (`npm run reset-project`)
 - [ ] Tab bar with Home, Menu and My Bookings
-- [ ] Home screen as in `docs/wireframes/`: restaurant name, photo, opening
-      hours, "Book a table" and "View menu" buttons
+- [ ] Home screen following the lab example: restaurant name, photo, opening
+      hours, "Book a table" and "View menu" buttons. There is no Home wireframe
+      photo yet; use this roadmap description.
 
 ## Phase 2 — Menu
 
@@ -19,21 +20,32 @@ and merged on its own.
 ## Phase 3 — Book a table
 
 - [ ] Mock data for tables (number, seats), following the `Table` class
-- [ ] Book a table screen as in `docs/wireframes/`: date, time buttons,
-      guests selector (− / +)
-- [ ] `isFree(date, time)` and `findFreeTable(date, time, guests)` logic,
-      as in the sequence diagram
-- [ ] "Check availability": show the time as available, or suggest other times
-- [ ] Save the booking with status `requested` (AsyncStorage)
+- [ ] Book a table screen: collect guest name and phone once, date, whole-hour
+      time buttons from 12:00 to 22:00, and guests selector (− / +)
+- [ ] `chooseSlot(date, time, guests)` calls
+      `findFreeTable(date, time, guests)`, which checks candidate tables with
+      `isFree(date, time)`
+- [ ] "Check availability": show the selected time as available, or suggest
+      other available times; choosing one returns to Book a table with that
+      time selected
+- [ ] Save the booking and customer in AsyncStorage; start the local booking
+      ID / confirmation-number counter at 1001
 
 ## Phase 4 — Pre-order
 
 - [ ] Dish details: quantity selector and "Add to pre-order"
-- [ ] Pre-order screen: dishes with quantities, total in UZS
-- [ ] Pre-order allowed only if the booking is at least 2 hours away
+- [ ] After each "Add to pre-order", return to Menu; its "Pre-order" button
+      opens the summary screen
+- [ ] Pre-order screen: chosen dishes and quantities, total in UZS
+- [ ] Allow pre-order when booking is at least 2 hours away (exactly 2 hours
+      is allowed)
 - [ ] `total()` and `startCookingTime()` as in the class diagram
-- [ ] "Confirm booking": status becomes `confirmed`, confirmation number shown
+- [ ] On "Confirm booking", `BookingService` creates the `Booking` and
+      `PreOrder`, stores both locally with `startCookingTime`, and returns the
+      booking ID as the confirmation number; status becomes `confirmed`
 - [ ] Booking confirmed screen
+- [ ] Do not send SMS or create a kitchen screen; local AsyncStorage is the
+      MVP's only pre-order handoff to the kitchen
 
 ## Phase 5 — My Bookings
 
